@@ -1,6 +1,6 @@
 {
-    "name": "insurance_app",
-    "short_name": "insurance_app",
+    "name": "inso_ai",
+    "short_name": "inso_ai",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

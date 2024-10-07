@@ -1,38 +1,51 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:insurance_app/Screens/DashBoard/Controller/bottom_nav_cubit.dart';
-import 'package:insurance_app/Screens/DashBoard/Stock/Controller/profile_cubit.dart';
-import 'package:insurance_app/Screens/Settings/Controller/setting_cubit.dart';
-import 'package:insurance_app/Screens/SplashScreen/splash_screen.dart';
+import 'package:get/get.dart';
+import 'package:inso_ai/screens/splash/splash_screen.dart';
+import 'package:inso_ai/theme/theme_controller.dart';
+import 'package:inso_ai/utils/di.dart' as di;
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
-  runApp(
-      MultiBlocProvider(providers: [
-        BlocProvider<BottomNavCubit>(create: (context) => BottomNavCubit()),
-        BlocProvider<ProfileCubit>(create: (context) => ProfileCubit()),
-        BlocProvider<SettingCubit>(create: (context) => SettingCubit()),
-      ], child: const MyApp()),
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await di.init();
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitDown,
+    DeviceOrientation.portraitUp,
+  ]);
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+   Get.put(
+      ThemeController()); // Initialize ThemeController before running the app
 
-      );
+  runApp(MyApp(prefs: prefs));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final SharedPreferences prefs;
 
+  const MyApp({super.key, required this.prefs});
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+    var contr = Get.put(ThemeController());
+    contr.toggleTheme(prefs.getInt('theme') ?? 0);
     return ScreenUtilInit(
-
-      builder: (context,child) {
-        return const MaterialApp(
-          debugShowCheckedModeBanner: false,
-          title: 'Flutter Demo',
-          home: SplashScreen(),
-        );
-      }
+      minTextAdapt: true,
+      designSize: const Size(390, 850),
+      splitScreenMode: true,
+      builder: (_, child) {
+        return Obx(() {
+          return GetMaterialApp(
+            debugShowCheckedModeBanner: false,
+            initialRoute: '/',
+            // getPages: AppRoutes.routes,
+            title: 'INSO A.I.',
+            theme: contr.currentTheme,
+            home: SplashScreen(prefs: prefs),
+          );
+        });
+      },
     );
   }
 }
-
