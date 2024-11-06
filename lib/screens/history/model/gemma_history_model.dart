@@ -1,18 +1,18 @@
-class ChatHistoryModel {
+class GemmaHistoryModel {
   int statusCode;
   bool success;
   String message;
   UserData data;
 
-  ChatHistoryModel({
+  GemmaHistoryModel({
     required this.statusCode,
     required this.success,
     required this.message,
     required this.data,
   });
 
-  factory ChatHistoryModel.fromJson(Map<String, dynamic> json) {
-    return ChatHistoryModel(
+  factory GemmaHistoryModel.fromJson(Map<String, dynamic> json) {
+    return GemmaHistoryModel(
       statusCode: json['statusCode'],
       success: json['success'],
       message: json['message'],
@@ -34,31 +34,31 @@ class UserData {
   String id;
   String email;
   String profile;
-  List<LlamaAiSession> llamaAiSessions;
+  List<Gemma2AiSessions> gemma2AiSessions;
 
   UserData({
     required this.id,
     required this.email,
     required this.profile,
-    required this.llamaAiSessions,
+    required this.gemma2AiSessions,
   });
 
   factory UserData.fromJson(Map<String, dynamic> json) {
-    var sessionsFromJson = json['llamaAiSessions'] as List;
-    List<LlamaAiSession> sessionsList =
-        sessionsFromJson.map((i) => LlamaAiSession.fromJson(i)).toList();
+    var sessionsFromJson = json['gemma2AiSessions'] as List;
+    List<Gemma2AiSessions> sessionsList =
+    sessionsFromJson.map((i) => Gemma2AiSessions.fromJson(i)).toList();
 
     return UserData(
       id: json['_id'],
       email: json['email'],
       profile: json['profile'],
-      llamaAiSessions: sessionsList,
+      gemma2AiSessions: sessionsList,
     );
   }
 
   Map<String, dynamic> toJson() {
     List<Map<String, dynamic>> sessionsList =
-        llamaAiSessions.map((i) => i.toJson()).toList();
+    gemma2AiSessions.map((i) => i.toJson()).toList();
 
     return {
       '_id': id,
@@ -69,7 +69,7 @@ class UserData {
   }
 }
 
-class LlamaAiSession {
+class Gemma2AiSessions {
   String id;
   String user;
   String sessionId;
@@ -77,7 +77,7 @@ class LlamaAiSession {
   String createdAt;
   int v;
 
-  LlamaAiSession({
+  Gemma2AiSessions({
     required this.id,
     required this.user,
     required this.sessionId,
@@ -86,12 +86,12 @@ class LlamaAiSession {
     required this.v,
   });
 
-  factory LlamaAiSession.fromJson(Map<String, dynamic> json) {
+  factory Gemma2AiSessions.fromJson(Map<String, dynamic> json) {
     var responsesFromJson = json['responses'] as List;
     List<Response> responsesList =
-        responsesFromJson.map((i) => Response.fromJson(i)).toList();
+    responsesFromJson.map((i) => Response.fromJson(i)).toList();
 
-    return LlamaAiSession(
+    return Gemma2AiSessions(
       id: json['_id'],
       user: json['user'],
       sessionId: json['sessionId'],
@@ -103,7 +103,7 @@ class LlamaAiSession {
 
   Map<String, dynamic> toJson() {
     List<Map<String, dynamic>> responsesList =
-        responses.map((i) => i.toJson()).toList();
+    responses.map((i) => i.toJson()).toList();
 
     return {
       '_id': id,

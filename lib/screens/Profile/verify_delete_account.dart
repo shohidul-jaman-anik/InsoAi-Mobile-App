@@ -16,9 +16,9 @@ import 'package:pinput/pinput.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class VerifyDeleteAccount extends StatefulWidget {
-final  SharedPreferences pref;
+final  SharedPreferences pref = Get.find();
 
-  const VerifyDeleteAccount({super.key, required this.pref});
+   VerifyDeleteAccount({super.key});
 
   @override
   State<VerifyDeleteAccount> createState() => _VerifyDeleteAccountState();
@@ -215,9 +215,7 @@ class _VerifyDeleteAccountState extends State<VerifyDeleteAccount> {
         space2,
         InkWell(
           onTap: () {
-            Get.offAll(() => HomeScreen(
-                  prefs: widget.pref,
-                ));
+            Get.offAll(() => HomeScreen());
           },
           child: Text(
             'Cancel',

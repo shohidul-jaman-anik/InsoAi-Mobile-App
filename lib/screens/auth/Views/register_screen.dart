@@ -499,7 +499,7 @@ class _LoginScreenState extends State<LoginScreen> {
         .login(email: emailCtr.text.trim(), password: passCtr.text.trim())
         .then((value) {
       if (value?.token?.isNotEmpty == true) {
-        Get.to(() => HomeScreen(prefs: widget.prefs));
+        Get.to(() => HomeScreen());
       }
     });
   }

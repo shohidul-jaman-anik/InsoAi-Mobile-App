@@ -29,13 +29,13 @@ class ForgotpasswordController extends GetxController {
         return true;
       } else {
         isLoading.value = false;
-        Get.snackbar("Error", respone.responseDesc ?? respone.error ?? "",
-            colorText: Colors.black);
+        // Get.snackbar("Error", respone.responseDesc ?? respone.error ?? "",
+        //     colorText: Colors.black);
         return false;
       }
     } catch (e) {
       isLoading.value = false;
-      Get.snackbar("Error", e.toString(), colorText: Colors.black);
+      // Get.snackbar("Error", e.toString(), colorText: Colors.black);
       return false;
     }
   }
@@ -50,13 +50,13 @@ class ForgotpasswordController extends GetxController {
         return respone.message!;
       } else {
         isLoading.value = false;
-        Get.snackbar("Error", respone.responseDesc ?? respone.error ?? "",
-            colorText: Colors.black);
+        // Get.snackbar("Error", respone.responseDesc ?? respone.error ?? "",
+        //     colorText: Colors.black);
         return "";
       }
     } catch (e) {
       isLoading.value = false;
-      Get.snackbar("Error", e.toString(), colorText: Colors.black);
+      // Get.snackbar("Error", e.toString(), colorText: Colors.black);
       return "";
     }
   }

@@ -40,17 +40,17 @@ dependencies:
   gpt_markdown: ^0.1.5
   in_app_purchase: ^3.2.0
   flutter_keychain: ^2.5.0
-  video_player: ^2.8.6
+#  video_player: ^2.8.6
   pinput: ^5.0.0
   flutter_slidable: ^3.1.0
   flutter_screenutil: ^5.9.3
   in_app_review: ^2.0.9
   flutter_tts:
-  share:
   share_plus: ^10.0.2
   get: ^4.6.6
   shared_preferences: ^2.2.3
-
+  socket_io_client: ^3.0.0
+#  video_player: ^2.9.2
 
 dev_dependencies:
   flutter_test:

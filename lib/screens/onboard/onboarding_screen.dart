@@ -1,38 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:inso_ai/utils/responsive.dart';
 import 'package:inso_ai/utils/text_styles.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:video_player/video_player.dart';
+// import 'package:video_player/video_player.dart';
 
 import '../auth/Views/register_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
-  final SharedPreferences prefs;
-  const OnboardingScreen({super.key, required this.prefs});
+  final SharedPreferences prefs = Get.find();
+   OnboardingScreen({super.key});
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  late VideoPlayerController _controller;
+  // late VideoPlayerController _controller;
 
   @override
   void initState() {
-    _controller = VideoPlayerController.asset('assets/video/onboard.mov')
-      ..initialize().then((_) {
-        setState(() {
-          _controller.play();
-          _controller.setLooping(true);
-        });
-      });
+    // _controller = VideoPlayerController.asset('assets/video/onboard.mov')
+    //   ..initialize().then((_) {
+    //     setState(() {
+    //       _controller.play();
+    //       _controller.setLooping(true);
+    //     });
+    //   });
     super.initState();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    // _controller.dispose();
     super.dispose();
   }
 
@@ -48,14 +49,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           200.hight,
           Container(
             color: Colors.white,
-            child: _controller.value.isInitialized
-                ? AspectRatio(
-                    aspectRatio: _controller.value.aspectRatio,
-                    child: VideoPlayer(_controller),
-                  )
-                : const Center(
-                    child: CircularProgressIndicator(),
-                  ),
+            child:
+            // _controller.value.isInitialized
+            //     ? AspectRatio(
+            //   aspectRatio: _controller.value.aspectRatio,
+            //   child: VideoPlayer(_controller),
+            // )
+            //     : const Center(
+            //   child:
+              const CircularProgressIndicator(),
+            // ),
           ),
           const Spacer(),
           Container(

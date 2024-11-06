@@ -10,9 +10,9 @@ import '../../theme/theme_controller.dart';
 import '../auth/controller/auth_controller.dart';
 
 class SplashScreen extends StatefulWidget {
-  final SharedPreferences prefs;
+  final SharedPreferences prefs = Get.find();
 
-  const SplashScreen({super.key, required this.prefs});
+   SplashScreen({super.key});
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();

@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart';
+import 'package:inso_ai/screens/history/model/gemma_history_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../utils/constants.dart';
 import '../../../utils/http_client.dart';
-import '../model/chat_history_model.dart';
+import '../model/llama_history_model.dart';
 
 class Chathistoryrepo {
   Chathistoryrepo({
@@ -14,23 +15,45 @@ class Chathistoryrepo {
   final HttpClient apiClient;
   final SharedPreferences sharedPreferences;
 
-  Future<ChatHistoryModel> fetchHistory({
+  Future<LlamaHistoryModel> fetchLlamaHistory({
     required String userID,
   }) async {
     if (kDebugMode) {
-      print(ApiConstants.baseUrl + ApiConstants.history + userID);
+      print(ApiConstants.baseUrl + ApiConstants.llamaHistory + userID);
     }
     final response = await apiClient.get(
-      ApiConstants.history + userID,
+      ApiConstants.llamaHistory + userID,
     );
-    return ChatHistoryModel.fromJson(response);
+    return LlamaHistoryModel.fromJson(response);
+  }
+  Future<GemmaHistoryModel> fetchGemmaHistory({
+    required String userID,
+  }) async {
+    if (kDebugMode) {
+      print(ApiConstants.baseUrl + ApiConstants.gemmaHistory + userID);
+    }
+    final response = await apiClient.get(
+      ApiConstants.gemmaHistory + userID,
+    );
+    return GemmaHistoryModel.fromJson(response);
   }
 
-  Future<void> deleteHistory({
+  Future<void> deleteLlamaHistory({
     required String chatID,
   }) async {
     final response = await apiClient.delete(
-      ApiConstants.deleteHistory + chatID,
+      ApiConstants.deleteLlamaHistory + chatID,
+      body: {},
+    );
+    if (kDebugMode) {
+      print("Deleted chat: $response");
+    }
+  }
+  Future<void> deleteGemmaHistory({
+    required String chatID,
+  }) async {
+    final response = await apiClient.delete(
+      ApiConstants.deleteGemmaHistory + chatID,
       body: {},
     );
     if (kDebugMode) {

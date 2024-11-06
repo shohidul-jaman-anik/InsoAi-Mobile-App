@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:inso_ai/screens/Chat/controller/chat_controller.dart';
 import 'package:inso_ai/screens/history/controller/history_controller.dart';
 import 'package:inso_ai/theme/theme_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,24 +15,27 @@ import 'nav_bar/gnav.dart';
 class HomeController extends GetxController {
   var currentIndex = 0.obs;
 
+      HistoryController historyController = Get.put(HistoryController());
+      ChatController chatController = Get.put(ChatController());
   void changeTab(int index) {
-    currentIndex.value = index;
-    HistoryController historyController = Get.find();
-    historyController.fetchHistory();
-  }
+    currentIndex.value = index; // Assuming the history tab is at index 1
+    if (chatController.isAiTyping.value) {
+      historyController.fetchLlamaHistory();
+      historyController.fetchGemmaHistory();
+    }
+    }
 }
 
 // ignore: must_be_immutable
 class HomeScreen extends StatefulWidget {
-  SharedPreferences prefs;
-
-  HomeScreen({super.key, required this.prefs});
+  HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final SharedPreferences prefs = Get.find();
   final HomeController controller = Get.put(HomeController());
   final ThemeController c = Get.put(ThemeController());
 
@@ -39,7 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback(
       (timeStamp) {
-        c.toggleTheme(widget.prefs.getInt('theme') ?? 0);
+        c.toggleTheme(prefs.getInt('theme') ?? 0);
       },
     );
     super.initState();
@@ -69,10 +73,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               onWillPop: () async {
                                 return false; // Prevent back navigation
                               },
-                              child: const ChatScreen()),
+                              child:  const ChatScreen()),
                           const HistoryScreen(),
                           AccountScreen(
-                            pref: widget.prefs,
+                            pref: prefs,
                           ),
                         ],
                       )),

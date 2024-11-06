@@ -37,13 +37,13 @@ class ContactusController extends GetxController {
         return true;
       } else {
         isLoading.value = false;
-        Get.snackbar("Error", respone.message ?? respone.error ?? "",
-            colorText: Colors.black);
+        // Get.snackbar("Error", respone.message ?? respone.error ?? "",
+        //     colorText: Colors.black);
         return false;
       }
     } catch (e) {
       isLoading.value = false;
-      Get.snackbar("Error", e.toString(), colorText: Colors.black);
+      // Get.snackbar("Error", e.toString(), colorText: Colors.black);
       return false;
     }
   }

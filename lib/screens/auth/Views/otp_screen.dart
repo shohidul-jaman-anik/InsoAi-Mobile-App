@@ -136,7 +136,7 @@ class _OTPScreenState extends State<OTPScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => HomeScreen(prefs: widget.prefs),
+                  builder: (context) => HomeScreen(),
                 ),
               );
             },

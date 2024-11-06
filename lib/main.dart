@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:inso_ai/screens/history/controller/history_controller.dart';
 import 'package:inso_ai/screens/splash/splash_screen.dart';
 import 'package:inso_ai/theme/theme_controller.dart';
 import 'package:inso_ai/utils/di.dart' as di;
+import 'package:inso_ai/utils/routes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'screens/onboard/onboarding_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,11 +42,11 @@ class MyApp extends StatelessWidget {
         return Obx(() {
           return GetMaterialApp(
             debugShowCheckedModeBanner: false,
-            initialRoute: '/',
-            // getPages: AppRoutes.routes,
+            initialRoute: '/onboard-screen',
+            getPages: AppRoutes.routes,
             title: 'INSO A.I.',
             theme: contr.currentTheme,
-            home: SplashScreen(prefs: prefs),
+            home: SplashScreen(),
           );
         });
       },

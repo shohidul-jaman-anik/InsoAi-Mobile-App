@@ -28,10 +28,10 @@ class DeleteAccountController extends GetxController {
       if (response['error'] == null) {
         Get.find<AuthController>().logout();
       } else {
-        Get.snackbar("Error", response['error']);
+        // Get.snackbar("Error", response['error']);
       }
     } catch (e) {
-      Get.snackbar("Error", e.toString());
+      // Get.snackbar("Error", e.toString());
     }
   }
 }

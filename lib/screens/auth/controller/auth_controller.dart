@@ -79,11 +79,11 @@ class AuthController extends GetxController implements GetxService {
   checkLogin(prefs) {
     final data = authRepo.checkLogin();
     if (data == null) {
-           Get.to(() => HomeScreen(prefs: prefs));
-      // Get.to(() => OnboardingScreen(prefs: prefs));
+           // Get.to(() => HomeScreen());
+      Get.to(() => OnboardingScreen());
     } else {
       authRepo.updateToken(token: data);
-      Get.to(() => HomeScreen(prefs: prefs));
+      Get.to(() => HomeScreen());
     }
   }
 
@@ -91,7 +91,7 @@ class AuthController extends GetxController implements GetxService {
     try {
       authRepo.removeLoginSession();
     } finally {
-      Get.offAll(SplashScreen(prefs: authRepo.sharedPreferences));
+      Get.offAll(SplashScreen());
     }
   }
 }

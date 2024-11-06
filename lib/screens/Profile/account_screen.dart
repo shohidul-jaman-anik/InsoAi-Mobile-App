@@ -446,9 +446,7 @@ class _AccountScreenState extends State<AccountScreen> {
                                   isWolverine,
                                   isSpartan,
                                   true, () {
-                                Get.to(() => VerifyDeleteAccount(
-                                      pref: widget.pref,
-                                    ));
+                                Get.to(() => VerifyDeleteAccount());
                               });
                             },
                           ),
