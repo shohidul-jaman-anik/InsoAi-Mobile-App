@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:inso_ai/screens/Chat/model/model_response.dart';
+import 'package:inso_ai/utils/http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 
@@ -7,40 +9,39 @@ import '../model/chat_message.dart';
 import '../model/response_chunk_model.dart';
 import 'chat_controller.dart';
 
-class AgentsController extends GetxController with StateMixin {
-  final _models = [
-    {
-      'title': 'Llama 3.1 8B',
-      'socket': {
-        'base': 'https://insocloud.com/llama',
-        'emmit': 'ask_question',
-        'chunk': 'response_chunk_received',
-        'response': 'response_received',
-      },
-      'history': '/ason-ai/get-response-from-db/'
-    },
-    {
-      'title': 'Gemma 2 9B',
-      'socket': {
-        'base': 'https://insocloud.com/gemma',
-        'emmit': 'gemma_ask_question',
-        'chunk': 'gemma_response_chunk_received',
-        'response': 'gemma_response_received',
-      },
-      'history': '/gemma2-ai/get-all-response-by-userid/'
-
-    },
-    {
-      'title': 'Mistral',
-      'socket': {
-        'base': 'https://insocloud.com/mistral',
-        'emmit': 'mistral_ask_question',
-        'chunk': 'mistral_response_chunk_received',
-        'response': 'mistral_response_received',
-      },
-      'history': '/mistral-ai/get-all-response-by-userid/'
-    }
-  ];
+class AgentsController extends GetxController with StateMixin<List<AgentData>> {
+  // final _models = [
+  //   AgentData(
+  //     title: 'Llama 3.1 8B',
+  //     socket: SocketData(
+  //       base: 'https://insocloud.com/llama',
+  //       emmit: 'ask_question',
+  //       chunk: 'response_chunk_received',
+  //       response: 'response_received',
+  //     ),
+  //     history: '/ason-ai/get-response-from-db/',
+  //   ),
+  //   AgentData(
+  //     title: 'Gemma 2 9B',
+  //     socket: SocketData(
+  //       base: 'https://insocloud.com/gemma',
+  //       emmit: 'gemma_ask_question',
+  //       chunk: 'gemma_response_chunk_received',
+  //       response: 'gemma_response_received',
+  //     ),
+  //     history: '/gemma2-ai/get-all-response-by-userid/',
+  //   ),
+  //   AgentData(
+  //     title: 'Mistral',
+  //     socket: SocketData(
+  //       base: 'https://insocloud.com/mistral',
+  //       emmit: 'mistral_ask_question',
+  //       chunk: 'mistral_response_chunk_received',
+  //       response: 'mistral_response_received',
+  //     ),
+  //     history: '/mistral-ai/get-all-response-by-userid/',
+  //   ),
+  // ];
 
   TextEditingController messageController = TextEditingController();
   late final _liveSockets = <IO.Socket?>[];
@@ -48,15 +49,14 @@ class AgentsController extends GetxController with StateMixin {
   String _sessionId = '';
   int _activeAgent = 0;
 
-  AgentsController(this.comInterface, this.prefs);
+  AgentsController(this.pref, this.api);
 
-  final ComInterface comInterface;
-  final SharedPreferences prefs;
+  final List<CallbackInterface> _callbacks = [];
+  final SharedPreferences pref;
+  final HttpClient api;
 
-  @override
-  void onInit() {
-    super.onInit();
-    for (final _ in _models) {
+  void setup() {
+    for (final _ in state ?? []) {
       _messages.add(<Message>[].obs);
       _liveSockets.add(null);
     }
@@ -67,33 +67,37 @@ class AgentsController extends GetxController with StateMixin {
 
   String get sessionId => _sessionId;
 
-  String get title => _models[_activeAgent]['title'] as String;
+  String get title => state?[_activeAgent].title ?? '';
 
-  String get history =>
-      "${_models[_activeAgent]['history']}${prefs.getString('userId')}";
+  String get history => state?[_activeAgent].history ?? '';
 
   RxList<Message> get messages => _messages[_activeAgent];
 
-  List<String> get names => _models.map((e) => e['title'] as String).toList();
+  List<String> get names => state?.map((e) => e.title).toList() ?? [];
+
+  void addCallback(CallbackInterface callback) => _callbacks.add(callback);
 
   void setActive(int id) {
-    if (id >= _models.length || id < 0) throw Exception('Invalid agent id');
+    final n = state?.length ?? 0;
+    if (id >= n || id < 0) throw Exception('Invalid agent id');
     if (status == RxStatus.loading()) return print('Loading: $title');
     _activeAgent = id;
 
     initAgent();
   }
 
-  IO.Socket initAgent() {
+  initAgent() {
     final id = _activeAgent;
+    if (id < 0 || id >= (state?.length ?? 0)) return;
     if (_liveSockets[id] != null) return _liveSockets[id]!;
 
-    change(null, status: RxStatus.loading());
-    final socketData = _models[id]['socket'] as Map;
-    final base = socketData['base'] as String;
-    final chunkChannel = socketData['chunk'] as String;
-    final responseChannel = socketData['response'] as String;
-    return _liveSockets[id] = _initSocket(base, chunkChannel, responseChannel);
+    change(state, status: RxStatus.loading());
+    final socketData = state![id].socket;
+    _liveSockets[id] = _initSocket(
+      socketData.base,
+      socketData.chunk,
+      socketData.response,
+    );
   }
 
   IO.Socket _initSocket(
@@ -112,7 +116,7 @@ class AgentsController extends GetxController with StateMixin {
       final msg = Message(text: response.chunk.response, isUser: false)
         ..isChunk = !response.chunk.done;
       updateMessages(msg);
-      comInterface.onChunkReceive(msg);
+      _callbacks.forEach((listener) => listener.onChunkReceive(msg));
     });
 
     socket.on(responseChannel, (data) {
@@ -120,18 +124,17 @@ class AgentsController extends GetxController with StateMixin {
       final response = ResponseData.fromJson(data);
       _sessionId = response.sessionId ?? '';
       // historyController.fetchHistory();
-      comInterface.onCompleteResponse(sessionId);
+      _callbacks.forEach((listener) => listener.onCompleteResponse(sessionId));
     });
 
     socket.onConnect((_) {
       print('Connected: $base');
-      change(null, status: RxStatus.success());
+      change(state, status: RxStatus.success());
     });
     socket.onDisconnect((_) => print('Disconnected: $base'));
 
     return socket.connect();
   }
-
 
   @override
   void dispose() {
@@ -146,10 +149,9 @@ class AgentsController extends GetxController with StateMixin {
     if (status == RxStatus.loading()) return;
     print([_activeAgent, _liveSockets]);
     final socket = _liveSockets[_activeAgent]!;
-    final model = _models[_activeAgent];
-    final channel = (model['socket'] as Map)['emmit'] as String;
+    final channel = state![_activeAgent].socket.emmit;
     socket.emit(channel, {
-      'userId': prefs.getString('userId'),
+      'userId': pref.getString('userId'),
       'sessionId': sessionId,
       'prompt': prompt,
     });
@@ -164,13 +166,16 @@ class AgentsController extends GetxController with StateMixin {
     messages.refresh();
   }
 
-
+  Future<void> fetch() async {
+    final response = await api.get('/socket-endpoint/all-model');
+    final data = AiModelResponse.fromJson(response);
+    change(data.data, status: RxStatus.success());
+    setup();
+  }
 }
 
-abstract class ComInterface {
+abstract class CallbackInterface {
   void onChunkReceive(Message msg);
+
   void onCompleteResponse(String sessionId);
 }
-
-
-
