@@ -14,7 +14,7 @@ class ChatScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ChatController chatController = Get.put(ChatController());
+    final ChatController chatController = Get.find<ChatController>();
 
     return GetBuilder(
       init: ThemeController(),

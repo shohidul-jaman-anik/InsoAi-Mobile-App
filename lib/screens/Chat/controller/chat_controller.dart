@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:inso_ai/screens/Chat/controller/agents_controller.dart';
 import 'package:inso_ai/screens/Chat/model/response_chunk_model.dart';
 import 'package:inso_ai/screens/Chat/repo/chat_repo.dart';
 import 'package:inso_ai/screens/history/controller/history_controller.dart';
@@ -8,8 +9,18 @@ import 'package:inso_ai/utils/key_chain.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 
-class ChatController extends GetxController {
-  final ChatRepo chatRepo = Get.find<ChatRepo>();
+class ChatController extends GetxController implements CallbackInterface {
+  @override
+  void onChunkReceive(Message msg) {
+    // TODO: implement onChunkReceive
+  }
+
+  @override
+  void onCompleteResponse(String sessionId) {
+    // TODO: implement onCompleteResponse
+  }
+
+final ChatRepo chatRepo = Get.find<ChatRepo>();
   var numberOfMessageLeft = 5.obs;
   var isTyping = false.obs;
   var isAiTyping = false.obs;

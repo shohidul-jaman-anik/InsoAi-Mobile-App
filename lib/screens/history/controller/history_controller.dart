@@ -1,14 +1,26 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
+import 'package:inso_ai/screens/Chat/controller/agents_controller.dart';
+import 'package:inso_ai/screens/Chat/controller/chat_controller.dart';
 import 'package:inso_ai/screens/history/model/gemma_history_model.dart';
 import 'package:inso_ai/utils/constants.dart';
 
 import '../model/llama_history_model.dart';
 import '../repo/chat_history_repo.dart';
 
-class HistoryController extends GetxController {
-  final Chathistoryrepo _repo = Get.find<Chathistoryrepo>();
+class HistoryController extends GetxController implements CallbackInterface {
+  @override
+  void onChunkReceive(Message msg) {
+    // TODO: implement onChunkReceive
+  }
+
+  @override
+  void onCompleteResponse(String sessionId) {
+    // TODO: implement onCompleteResponse
+  }
+
+final Chathistoryrepo _repo = Get.find<Chathistoryrepo>();
   var isLoading = false.obs;
   var llamaChatHistory = <LlamaAiSession>[].obs;
   var gemmaChatHistory = <Gemma2AiSessions>[].obs;

@@ -15,8 +15,8 @@ import 'nav_bar/gnav.dart';
 class HomeController extends GetxController {
   var currentIndex = 0.obs;
 
-      HistoryController historyController = Get.put(HistoryController());
-      ChatController chatController = Get.put(ChatController());
+      HistoryController historyController = Get.find<HistoryController>();
+      ChatController chatController = Get.find<ChatController>();
   void changeTab(int index) {
     currentIndex.value = index; // Assuming the history tab is at index 1
     if (chatController.isAiTyping.value) {
