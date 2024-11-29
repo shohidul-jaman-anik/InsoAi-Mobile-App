@@ -24,10 +24,9 @@ void main() async {
 
   final agents =
       Get.put(AgentsController(Get.find(), Get.find()), permanent: true);
-  await agents.fetch();
-  final history = Get.put(HistoryController(), permanent: true);
+  await agents.fetchModels();
+  Get.put(HistoryController(), permanent: true);
   final chat = Get.put(ChatController(), permanent: true);
-  agents.addCallback(history);
   agents.addCallback(chat);
   runApp(MyApp(prefs: prefs));
 }

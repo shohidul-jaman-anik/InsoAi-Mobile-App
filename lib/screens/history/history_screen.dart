@@ -6,10 +6,10 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
+import 'package:inso_ai/screens/Chat/controller/agents_controller.dart';
 import 'package:inso_ai/screens/Chat/controller/chat_controller.dart';
 import 'package:inso_ai/screens/Chat/model/response_chunk_model.dart';
 import 'package:inso_ai/screens/history/controller/history_controller.dart';
-import 'package:inso_ai/screens/history/model/llama_history_model.dart';
 import 'package:inso_ai/theme/theme_controller.dart';
 import 'package:inso_ai/utils/common_utils.dart';
 import 'package:inso_ai/utils/text_styles.dart';
@@ -24,25 +24,24 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> implements TickerProvider {
-  HistoryController historyController = Get.put(HistoryController());
+  HistoryController historyController = Get.find<HistoryController>();
   ThemeController themeController = Get.find<ThemeController>();
   ChatController chat = Get.find<ChatController>();
 
-  @override
-  void initState() {
-    historyController.llamaChatHistory();
-    historyController.gemmaChatHistory();
-    super.initState();
-  }
+  // @override
+  // void initState() {
+  //   historyController.llamaChatHistory();
+  //   historyController.gemmaChatHistory();
+  //   super.initState();
+  // }
 
   Future<void> _refreshHistory() async {
     historyController.isLoading.value = true;
-    chat.isLlama.value?
-   await historyController.fetchLlamaHistory():
-   await  historyController.fetchGemmaHistory();
+   await historyController.fetchHistory();
+   // await  historyController.fetchGemmaHistory();
   }
 
-  void _showDeleteDialog(BuildContext context, var chat, bool isLlama) {
+  void _showDeleteDialog(BuildContext context, var chat) {
     var isDark = themeController.currentTheme == darkTheme;
 
     showDialog(
@@ -78,7 +77,7 @@ class _HistoryScreenState extends State<HistoryScreen> implements TickerProvider
               foregroundColor: Colors.black,
             ),
             onPressed: () {
-              isLlama ? historyController.deleteLlamaChat(chat.id) : historyController.deleteGemmaChat(chat.id);
+              Get.find<AgentsController>().deleteHistory(chat.id);
               Get.back();
             },
             child: Text(
@@ -95,6 +94,8 @@ class _HistoryScreenState extends State<HistoryScreen> implements TickerProvider
 
   @override
   Widget build(BuildContext context) {
+    final agents = Get.find<AgentsController>();
+
       return Obx(
         () {
       var isLight = themeController.currentTheme == lightTheme;
@@ -117,16 +118,15 @@ class _HistoryScreenState extends State<HistoryScreen> implements TickerProvider
                   data: ThemeData.dark(),
                   child: DropdownButton<String>(
                     underline: Container(color: Colors.transparent),
-                    value: chatController.selectedValue.value,
-                    items: chatController.models.map((String option) {
+                    value: agents.title,
+                    items: agents.names.map((String option) {
                       return DropdownMenuItem<String>(
                         value: option,
                         child: Text(option, style: titleMediumText(context).copyWith(color: Colors.white)),
                       );
                     }).toList(),
                     onChanged: (String? newValue) {
-                      chatController.selectedValue.value = newValue!;
-                      chatController.isLlama.value = (newValue == chatController.llama);
+                      agents.activeAgent.value = agents.names.indexOf(newValue!);
                     },
                   ),
                 );
@@ -187,7 +187,7 @@ class _HistoryScreenState extends State<HistoryScreen> implements TickerProvider
                       //         ),
                       //       )
                       //     :
-                      (chatController.isLlama.value ? historyController.llamaChatHistory.isEmpty : historyController.gemmaChatHistory.isEmpty)
+                      agents.history.isEmpty
                               ? Center(
                                   child: Text(
                                     "No Chat History",
@@ -195,16 +195,11 @@ class _HistoryScreenState extends State<HistoryScreen> implements TickerProvider
                                   ),
                                 )
                               : ListView.builder(
-                                  itemCount: chatController.isLlama.value ? historyController.llamaChatHistory.length : historyController.gemmaChatHistory.length,
+                                  itemCount: agents.history.length,
                                   itemBuilder: (context, index) {
-                                    final chat;
+                                    final chat = agents.history[index];
                                     SlidableController slidableController = historyController.map[index] ?? SlidableController(this);
                                     historyController.map[index] = slidableController;
-                                    if (chatController.isLlama.value) {
-                                      chat = historyController.llamaChatHistory[index];
-                                    } else {
-                                      chat = historyController.gemmaChatHistory[index];
-                                    }
                                     return Slidable(
                                       controller: slidableController,
                                       endActionPane: ActionPane(
@@ -213,7 +208,7 @@ class _HistoryScreenState extends State<HistoryScreen> implements TickerProvider
                                         children: [
                                           SlidableAction(
                                             onPressed: (v) {
-                                              _showDeleteDialog(context, chat, chatController.isLlama.value);
+                                              _showDeleteDialog(context, chat);
                                             },
                                             borderRadius: BorderRadius.only(
                                               topRight: Radius.circular(12.r),
@@ -249,7 +244,8 @@ class _HistoryScreenState extends State<HistoryScreen> implements TickerProvider
                                               text: msg,
                                               isUser: false,
                                             ));
-                                            chatController.isLlama.value ? chatController.llamaMessages.value = newMessages : chatController.gemmaMessages.value = newMessages;
+                                            // chatController.isLlama.value ? chatController.llamaMessages.value = newMessages : chatController.gemmaMessages.value = newMessages;
+                                            agents.messages.value = newMessages;
                                           }
                                           currentSessionId = chat.sessionId;
                                           HomeController controller = Get.find();

@@ -10,7 +10,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../screens/Chat/repo/chat_repo.dart';
 import '../screens/auth/controller/auth_controller.dart';
 import '../screens/auth/repo/auth_repo.dart';
-import '../screens/history/repo/chat_history_repo.dart';
 
 Future<void> init() async {
   // Core
@@ -37,10 +36,6 @@ Future<void> init() async {
   );
   Get.lazyPut(
     () => ContactUsRepo(
-        apiClient: Get.find(), sharedPreferences: sharedPreferences),
-  );
-  Get.lazyPut(
-    () => Chathistoryrepo(
         apiClient: Get.find(), sharedPreferences: sharedPreferences),
   );
   Get.lazyPut(

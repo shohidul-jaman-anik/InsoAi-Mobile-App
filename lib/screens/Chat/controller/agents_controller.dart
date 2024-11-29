@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:inso_ai/screens/Chat/model/model_response.dart';
+import 'package:inso_ai/screens/history/model/history_model.dart';
 import 'package:inso_ai/utils/http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
@@ -45,9 +46,10 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
 
   TextEditingController messageController = TextEditingController();
   late final _liveSockets = <IO.Socket?>[];
+  final _histories = <RxList<AiSession>>[];
   final _messages = <RxList<Message>>[];
+  final activeAgent = 0.obs;
   String _sessionId = '';
-  int _activeAgent = 0;
 
   AgentsController(this.pref, this.api);
 
@@ -55,23 +57,32 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
   final SharedPreferences pref;
   final HttpClient api;
 
+  @override
+  void onInit() {
+    super.onInit();
+    ever(activeAgent, (int id) {
+      print('Active agent changed to: $id');
+      fetchHistory();
+    });
+  }
+
   void setup() {
+    if (state?.isEmpty ?? true) return;
     for (final _ in state ?? []) {
+      _histories.add(<AiSession>[].obs);
       _messages.add(<Message>[].obs);
       _liveSockets.add(null);
     }
     initAgent();
   }
 
-  int get activeAgent => _activeAgent;
-
   String get sessionId => _sessionId;
 
-  String get title => state?[_activeAgent].title ?? '';
+  String get title => state?[activeAgent.value].title ?? '';
 
-  String get history => state?[_activeAgent].history ?? '';
+  List<AiSession> get history => _histories[activeAgent.value];
 
-  RxList<Message> get messages => _messages[_activeAgent];
+  RxList<Message> get messages => _messages[activeAgent.value];
 
   List<String> get names => state?.map((e) => e.title).toList() ?? [];
 
@@ -81,13 +92,13 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
     final n = state?.length ?? 0;
     if (id >= n || id < 0) throw Exception('Invalid agent id');
     if (status == RxStatus.loading()) return print('Loading: $title');
-    _activeAgent = id;
+    activeAgent.value = id;
 
     initAgent();
   }
 
   initAgent() {
-    final id = _activeAgent;
+    final id = activeAgent.value;
     if (id < 0 || id >= (state?.length ?? 0)) return;
     if (_liveSockets[id] != null) return _liveSockets[id]!;
 
@@ -123,8 +134,8 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
       print('$responseChannel: $data');
       final response = ResponseData.fromJson(data);
       _sessionId = response.sessionId ?? '';
-      // historyController.fetchHistory();
       _callbacks.forEach((listener) => listener.onCompleteResponse(sessionId));
+      fetchHistory();
     });
 
     socket.onConnect((_) {
@@ -147,15 +158,24 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
 
   void ask(String prompt) {
     if (status == RxStatus.loading()) return;
-    print([_activeAgent, _liveSockets]);
-    final socket = _liveSockets[_activeAgent]!;
-    final channel = state![_activeAgent].socket.emmit;
+    print([activeAgent.value, _liveSockets]);
+    final socket = _liveSockets[activeAgent.value]!;
+    final channel = state![activeAgent.value].socket.emmit;
     socket.emit(channel, {
       'userId': pref.getString('userId'),
       'sessionId': sessionId,
       'prompt': prompt,
     });
     updateMessages(Message(text: prompt, isUser: true));
+  }
+
+  void stop() {
+    if (status == RxStatus.loading()) return;
+    final socket = _liveSockets[activeAgent.value]!;
+    socket.emit('end', {
+      'sessionId': sessionId,
+      'userId': pref.getString('userId'),
+    });
   }
 
   void updateMessages(Message msg) {
@@ -166,11 +186,27 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
     messages.refresh();
   }
 
-  Future<void> fetch() async {
+  Future<void> fetchModels() async {
     final response = await api.get('/socket-endpoint/all-model');
     final data = AiModelResponse.fromJson(response);
     change(data.data, status: RxStatus.success());
     setup();
+  }
+
+  Future<void> fetchHistory() async {
+    var userID = pref.getString('userId') ?? "";
+    final history = state?[activeAgent.value].history ?? '';
+    final response = await api.get(history + userID);
+    final historyResponse = HistoryModel.fromJson(response);
+    if (historyResponse.success) {
+      _histories[activeAgent.value].value = historyResponse.data.sessions;
+    }
+  }
+
+  Future<void> deleteHistory(String chatID) async {
+    final delete = state?[activeAgent.value].delete ?? '';
+    final response = await api.delete(delete + chatID, body: {});
+    if (response['code'] == 200) history.removeWhere((e) => e.id == chatID);
   }
 }
 

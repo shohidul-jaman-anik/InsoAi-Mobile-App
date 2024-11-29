@@ -20,13 +20,14 @@ class AiModelResponse {
 }
 
 class AgentData {
-  final String title, history;
+  final String title, history, delete;
   final SocketData socket;
 
   AgentData({
     required this.title,
     required this.socket,
     required this.history,
+    required this.delete,
   });
 
   factory AgentData.fromJson(Map<String, dynamic> json) {
@@ -34,6 +35,7 @@ class AgentData {
       title: json['title'],
       socket: SocketData.fromJson(json['socket']),
       history: json['history'],
+      delete: json['delete'] ?? '',
     );
   }
 }

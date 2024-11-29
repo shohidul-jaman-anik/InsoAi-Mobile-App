@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:inso_ai/screens/Chat/controller/agents_controller.dart';
 import 'package:inso_ai/screens/Chat/controller/chat_controller.dart';
 import 'package:inso_ai/screens/history/controller/history_controller.dart';
 import 'package:inso_ai/theme/theme_controller.dart';
@@ -20,8 +21,7 @@ class HomeController extends GetxController {
   void changeTab(int index) {
     currentIndex.value = index; // Assuming the history tab is at index 1
     if (chatController.isAiTyping.value) {
-      historyController.fetchLlamaHistory();
-      historyController.fetchGemmaHistory();
+      historyController.fetchHistory();
     }
     }
 }
@@ -46,6 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
         c.toggleTheme(prefs.getInt('theme') ?? 0);
       },
     );
+    Get.find<AgentsController>().fetchHistory();
     super.initState();
   }
 

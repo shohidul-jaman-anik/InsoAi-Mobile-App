@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:inso_ai/screens/Chat/controller/agents_controller.dart';
 import 'package:inso_ai/theme/theme_controller.dart';
 import 'package:inso_ai/utils/text_styles.dart';
 
@@ -15,6 +16,7 @@ class ChatScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ChatController chatController = Get.find<ChatController>();
+    final agents = Get.find<AgentsController>();
 
     return GetBuilder(
       init: ThemeController(),
@@ -38,8 +40,8 @@ class ChatScreen extends StatelessWidget {
                 data: ThemeData.dark(),
                 child:DropdownButton<String>(
                   underline: Container(color: Colors.transparent,) ,
-                  value: chatController.selectedValue.value,
-                  items: chatController.models.map((String option) {
+                  value: agents.title,
+                  items: agents.names.map((String option) {
                     return DropdownMenuItem<String>(
                       value: option,
                       child: Text(option,
@@ -47,12 +49,9 @@ class ChatScreen extends StatelessWidget {
                               .copyWith(color: Colors.white)),
                     );
                   }).toList(),
-                  onChanged: (String? newValue) {
-
-                    chatController.selectedValue.value = newValue!;
-                    print(chatController.selectedValue.value);
-                    chatController.isLlama.value =
-                    (newValue == chatController.llama);
+                  onChanged: (String? value) {
+                    final id = agents.names.indexOf(value!);
+                    agents.activeAgent.value = id;
                   },
                 )
               );
@@ -82,9 +81,7 @@ class ChatScreen extends StatelessWidget {
                     child: Obx(() {
                       i++;
                       print('frequency $i');
-                      return (chatController.isLlama.value
-                              ? chatController.llamaMessages.isEmpty
-                              : chatController.gemmaMessages.isEmpty)
+                      return agents.messages.isEmpty
                           ? Center(
                               child: Image.asset(
                                 isDark
@@ -96,15 +93,11 @@ class ChatScreen extends StatelessWidget {
                             )
                           : ListView.builder(
                               controller: chatController.scrollController,
-                              itemCount: chatController.isLlama.value
-                                  ? chatController.llamaMessages.length
-                                  : chatController.gemmaMessages.length,
+                              itemCount: agents.messages.length,
                               itemBuilder: (context, index) {
                                 return Obx(
                                   () {
-                                    final message = chatController.isLlama.value
-                                      ? chatController.llamaMessages[index]
-                                      : chatController.gemmaMessages[index];
+                                    final message = agents.messages[index];
                                     return Align(
                                       alignment: message.isUser
                                           ? Alignment.centerRight
@@ -233,22 +226,17 @@ class ChatScreen extends StatelessWidget {
                               maxLines: 10,
                               minLines: 1,
                               textCapitalization: TextCapitalization.sentences,
-                              controller: chatController.messageController,
+                              controller: agents.messageController,
                               onChanged: (value) {
                                 // chatController.isTyping.value = value.isNotEmpty;
                               },
                               textInputAction: TextInputAction.send,
                               onSubmitted: (value) {
-                                if (chatController
+                                if (agents
                                         .messageController.text.isNotEmpty &&
                                     !chatController.isTyping.value) {
-                                  chatController.isLlama.value
-                                      ? chatController.sendMessageToLlama(
-                                          chatController.messageController.text)
-                                      : chatController.sendMessageToGemma(
-                                          chatController.messageController.text,
-                                          );
-                                  chatController.clearMessageController();
+                                  agents.ask(agents.messageController.text);
+                                  agents.messageController.clear();
                                 }
                               },
                               decoration: InputDecoration(
@@ -273,22 +261,10 @@ class ChatScreen extends StatelessWidget {
                                         chatController.stop();
                                       }
                                     : () {
-                                        if (chatController.messageController
+                                        if (agents.messageController
                                             .text.isNotEmpty) {
-                                          chatController.isLlama.value
-                                              ? chatController
-                                                  .sendMessageToLlama(
-                                                      chatController
-                                                          .messageController
-                                                          .text)
-                                              : chatController
-                                                  .sendMessageToGemma(
-                                                      chatController
-                                                          .messageController
-                                                          .text,
-                                                      );
-                                          chatController
-                                              .clearMessageController();
+                                          agents.ask(agents.messageController.text);
+                                          agents.messageController.clear();
                                           chatController.isAiTyping.value =
                                               true;
                                           FocusManager.instance.primaryFocus
