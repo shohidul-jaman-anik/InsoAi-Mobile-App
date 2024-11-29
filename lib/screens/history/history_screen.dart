@@ -126,7 +126,8 @@ class _HistoryScreenState extends State<HistoryScreen> implements TickerProvider
                       );
                     }).toList(),
                     onChanged: (String? newValue) {
-                      agents.activeAgent.value = agents.names.indexOf(newValue!);
+                      final id = agents.names.indexOf(newValue!);
+                      agents.setActive(id);
                     },
                   ),
                 );

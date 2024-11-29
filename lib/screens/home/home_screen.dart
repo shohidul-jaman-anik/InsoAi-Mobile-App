@@ -20,9 +20,6 @@ class HomeController extends GetxController {
       ChatController chatController = Get.find<ChatController>();
   void changeTab(int index) {
     currentIndex.value = index; // Assuming the history tab is at index 1
-    if (chatController.isAiTyping.value) {
-      historyController.fetchHistory();
-    }
     }
 }
 

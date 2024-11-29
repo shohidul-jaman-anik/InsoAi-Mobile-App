@@ -23,7 +23,7 @@ class HistoryController extends GetxController {
     closeAllSlidable();
     isLoading.value = true;
     try {
-      agent.fetchHistory();
+      await agent.fetchHistory();
     } catch (e) {
       print(e);
     }

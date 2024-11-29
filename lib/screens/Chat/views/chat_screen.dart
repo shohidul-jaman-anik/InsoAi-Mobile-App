@@ -51,7 +51,8 @@ class ChatScreen extends StatelessWidget {
                   }).toList(),
                   onChanged: (String? value) {
                     final id = agents.names.indexOf(value!);
-                    agents.activeAgent.value = id;
+                    // agents.activeAgent.value = id;
+                    agents.setActive(id);
                   },
                 )
               );

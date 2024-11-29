@@ -62,7 +62,7 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
     super.onInit();
     ever(activeAgent, (int id) {
       print('Active agent changed to: $id');
-      fetchHistory();
+      if (history.isEmpty) fetchHistory();
     });
   }
 
@@ -135,7 +135,7 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
       final response = ResponseData.fromJson(data);
       _sessionId = response.sessionId ?? '';
       _callbacks.forEach((listener) => listener.onCompleteResponse(sessionId));
-      fetchHistory();
+      if (history.length == 2) fetchHistory();
     });
 
     socket.onConnect((_) {
@@ -159,7 +159,11 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
   void ask(String prompt) {
     if (status == RxStatus.loading()) return;
     print([activeAgent.value, _liveSockets]);
-    final socket = _liveSockets[activeAgent.value]!;
+    final socket = _liveSockets[activeAgent.value];
+    if (socket == null) {
+      print('$title Socket is null');
+      return;
+    }
     final channel = state![activeAgent.value].socket.emmit;
     socket.emit(channel, {
       'userId': pref.getString('userId'),
@@ -198,6 +202,7 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
     final history = state?[activeAgent.value].history ?? '';
     final response = await api.get(history + userID);
     final historyResponse = HistoryModel.fromJson(response);
+    print('hist: ${historyResponse.data.sessions.length}');
     if (historyResponse.success) {
       _histories[activeAgent.value].value = historyResponse.data.sessions;
     }
