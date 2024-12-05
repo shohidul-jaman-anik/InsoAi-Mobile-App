@@ -3,7 +3,6 @@ import 'package:inso_ai/utils/text_styles.dart';
 
 import '../theme/theme_controller.dart';
 
-String? currentSessionId;
 showActionDialog(
     String title,
     String desc,

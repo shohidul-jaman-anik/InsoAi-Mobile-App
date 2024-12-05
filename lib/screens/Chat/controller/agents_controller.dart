@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:inso_ai/screens/Chat/model/model_response.dart';
@@ -49,7 +51,7 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
   final _histories = <RxList<AiSession>>[];
   final _messages = <RxList<Message>>[];
   final activeAgent = 0.obs;
-  String _sessionId = '';
+  String? _sessionId;
 
   AgentsController(this.pref, this.api);
 
@@ -66,6 +68,18 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
     });
   }
 
+  Future<void> loadSafely() async {
+    final agents = pref.getString('agents');
+    if (agents != null) {
+      final data = AiModelResponse.fromJson(jsonDecode(agents));
+      change(data.data, status: RxStatus.success());
+      fetchModels();
+    } else {
+      await fetchModels();
+    }
+    setup();
+  }
+
   void setup() {
     if (state?.isEmpty ?? true) return;
     for (final _ in state ?? []) {
@@ -76,7 +90,7 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
     initAgent();
   }
 
-  String get sessionId => _sessionId;
+  String? get sessionId => _sessionId;
 
   String get title => state?[activeAgent.value].title ?? '';
 
@@ -85,6 +99,8 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
   RxList<Message> get messages => _messages[activeAgent.value];
 
   List<String> get names => state?.map((e) => e.title).toList() ?? [];
+
+  void updateSessionId(String? sessionId) => _sessionId = sessionId;
 
   void addCallback(CallbackInterface callback) => _callbacks.add(callback);
 
@@ -134,8 +150,8 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
       print('$responseChannel: $data');
       final response = ResponseData.fromJson(data);
       _sessionId = response.sessionId ?? '';
-      _callbacks.forEach((listener) => listener.onCompleteResponse(sessionId));
-      if (history.length == 2) fetchHistory();
+      _callbacks.forEach((listener) => listener.onCompleteResponse(sessionId!));
+      fetchHistory();
     });
 
     socket.onConnect((_) {
@@ -194,7 +210,7 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
     final response = await api.get('/socket-endpoint/all-model');
     final data = AiModelResponse.fromJson(response);
     change(data.data, status: RxStatus.success());
-    setup();
+    pref.setString('agents', jsonEncode(response));
   }
 
   Future<void> fetchHistory() async {
@@ -202,9 +218,9 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
     final history = state?[activeAgent.value].history ?? '';
     final response = await api.get(history + userID);
     final historyResponse = HistoryModel.fromJson(response);
-    print('hist: ${historyResponse.data.sessions.length}');
     if (historyResponse.success) {
-      _histories[activeAgent.value].value = historyResponse.data.sessions;
+      _histories[activeAgent.value].value =
+          historyResponse.data.sessions.reversed.toList();
     }
   }
 

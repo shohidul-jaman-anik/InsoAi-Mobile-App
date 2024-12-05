@@ -29,25 +29,25 @@ class ChatRepo {
   //   }
   // }
 
-  Future<ChatResponse> fetchChatResponse(String prompt) async {
-    final response = await apiClient.post(
-      ApiConstants.chatResponse,
-      body: {
-        "userId": sharedPreferences.getString('userId'),
-        "prompt": prompt,
-        "sessionId": currentSessionId,
-      },
-      headers: {'Content-Type': 'application/json'},
-    );
-    if (kDebugMode) {
-      print({
-      "userId": sharedPreferences.getString('userId'),
-      "prompt": prompt,
-      "sessionId": currentSessionId,
-    });
-    }
-    return ChatResponse.fromJson(response);
-  }
+  // Future<ChatResponse> fetchChatResponse(String prompt) async {
+  //   final response = await apiClient.post(
+  //     ApiConstants.chatResponse,
+  //     body: {
+  //       "userId": sharedPreferences.getString('userId'),
+  //       "prompt": prompt,
+  //       "sessionId": currentSessionId,
+  //     },
+  //     headers: {'Content-Type': 'application/json'},
+  //   );
+  //   if (kDebugMode) {
+  //     print({
+  //     "userId": sharedPreferences.getString('userId'),
+  //     "prompt": prompt,
+  //     "sessionId": currentSessionId,
+  //   });
+  //   }
+  //   return ChatResponse.fromJson(response);
+  // }
 
   Future<void> saveChatSession({
     required String prompt,

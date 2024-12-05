@@ -147,7 +147,7 @@ class _HistoryScreenState extends State<HistoryScreen> implements TickerProvider
                         ChatController chatController = Get.find();
                         chatController.removeAllMessages();
                         controller.changeTab(0);
-                        currentSessionId = null;
+                        agents.updateSessionId(null);
                       }
                     },
                     child: Container(
@@ -226,8 +226,6 @@ class _HistoryScreenState extends State<HistoryScreen> implements TickerProvider
                                             historyController.closeAllSlidable();
                                             return;
                                           }
-                                          ChatController chatController = Get.find();
-
                                           List<Message> newMessages = [];
                                           for (int i = 0; i < chat.responses.length; i++) {
                                             String msg = '';
@@ -248,7 +246,7 @@ class _HistoryScreenState extends State<HistoryScreen> implements TickerProvider
                                             // chatController.isLlama.value ? chatController.llamaMessages.value = newMessages : chatController.gemmaMessages.value = newMessages;
                                             agents.messages.value = newMessages;
                                           }
-                                          currentSessionId = chat.sessionId;
+                                          agents.updateSessionId(chat.sessionId);
                                           HomeController controller = Get.find();
                                           controller.changeTab(0);
                                         },
