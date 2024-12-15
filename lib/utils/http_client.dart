@@ -159,13 +159,7 @@ class HttpClient extends GetxService {
       debugPrint('====> GetX Body: $body');
 
       final request = http.Request('DELETE', Uri.parse(appBaseUrl + uri));
-
-      if (headers != null) {
-        request.headers.addAll(headers);
-      } else {
-        // Add default headers if necessary
-        request.headers['Content-Type'] = 'application/json';
-      }
+      request.headers.addAll(headers ?? _mainHeaders ?? {});
 
       if (body != null) {
         request.body = jsonEncode(body);
