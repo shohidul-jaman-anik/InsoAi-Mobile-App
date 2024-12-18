@@ -71,14 +71,19 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
   Future<void> loadSafely() async {
     final agents = pref.getString('agents');
     if (agents != null) {
-      final data = AiModelResponse.fromJson(jsonDecode(agents));
-      final filtered = data.data.where((e) => e.enabled).toList();
-      change(filtered, status: RxStatus.success());
+      updateState(AiModelResponse.fromJson(jsonDecode(agents)).data);
       fetchModels();
     } else {
       await fetchModels();
     }
     setup();
+  }
+
+  void updateState(List<AgentData> data) {
+    final filtered = data.where((e) => e.enabled).toList();
+    final defaultIndex = filtered.indexWhere((e) => e.isDefault);
+    if (defaultIndex != -1) filtered.insert(0, filtered.removeAt(defaultIndex));
+    change(filtered, status: RxStatus.success());
   }
 
   void setup() {
@@ -209,9 +214,7 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
 
   Future<void> fetchModels() async {
     final response = await api.get('/socket-endpoint/all-model');
-    final data = AiModelResponse.fromJson(response);
-    final filtered = data.data.where((e) => e.enabled).toList();
-    change(filtered, status: RxStatus.success());
+    updateState(AiModelResponse.fromJson(response).data);
     pref.setString('agents', jsonEncode(response));
   }
 

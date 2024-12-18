@@ -22,7 +22,7 @@ class AiModelResponse {
 class AgentData {
   final String title, history, delete;
   final SocketData socket;
-  final bool enabled;
+  final bool enabled, isDefault;
 
   AgentData({
     required this.title,
@@ -30,6 +30,7 @@ class AgentData {
     required this.history,
     required this.delete,
     this.enabled = true,
+    this.isDefault = false,
   });
 
   factory AgentData.fromJson(Map<String, dynamic> json) {
@@ -39,6 +40,7 @@ class AgentData {
       history: json['history'],
       delete: json['delete'] ?? '',
       enabled: json['enabled'] ?? true,
+      isDefault: json['default'] ?? false,
     );
   }
 }
