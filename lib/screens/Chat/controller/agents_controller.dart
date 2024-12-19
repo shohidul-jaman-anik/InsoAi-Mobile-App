@@ -13,39 +13,6 @@ import '../model/response_chunk_model.dart';
 import 'chat_controller.dart';
 
 class AgentsController extends GetxController with StateMixin<List<AgentData>> {
-  // final _models = [
-  //   AgentData(
-  //     title: 'Llama 3.1 8B',
-  //     socket: SocketData(
-  //       base: 'https://insocloud.com/llama',
-  //       emmit: 'ask_question',
-  //       chunk: 'response_chunk_received',
-  //       response: 'response_received',
-  //     ),
-  //     history: '/ason-ai/get-response-from-db/',
-  //   ),
-  //   AgentData(
-  //     title: 'Gemma 2 9B',
-  //     socket: SocketData(
-  //       base: 'https://insocloud.com/gemma',
-  //       emmit: 'gemma_ask_question',
-  //       chunk: 'gemma_response_chunk_received',
-  //       response: 'gemma_response_received',
-  //     ),
-  //     history: '/gemma2-ai/get-all-response-by-userid/',
-  //   ),
-  //   AgentData(
-  //     title: 'Mistral',
-  //     socket: SocketData(
-  //       base: 'https://insocloud.com/mistral',
-  //       emmit: 'mistral_ask_question',
-  //       chunk: 'mistral_response_chunk_received',
-  //       response: 'mistral_response_received',
-  //     ),
-  //     history: '/mistral-ai/get-all-response-by-userid/',
-  //   ),
-  // ];
-
   TextEditingController messageController = TextEditingController();
   late final _liveSockets = <IO.Socket?>[];
   final _histories = <RxList<AiSession>>[];
@@ -100,7 +67,7 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
 
   String get title => state?[activeAgent.value].title ?? '';
 
-  List<AiSession> get history => _histories[activeAgent.value];
+  RxList<AiSession> get history => _histories[activeAgent.value];
 
   RxList<Message> get messages => _messages[activeAgent.value];
 
@@ -230,9 +197,10 @@ class AgentsController extends GetxController with StateMixin<List<AgentData>> {
   }
 
   Future<void> deleteHistory(String chatID) async {
+    history.removeWhere((e) => e.id == chatID);
     final delete = state?[activeAgent.value].delete ?? '';
     final response = await api.delete(delete + chatID, body: {});
-    if (response['code'] == 200) history.removeWhere((e) => e.id == chatID);
+    if (response['code'] != 200) fetchHistory();
   }
 }
 
@@ -241,3 +209,36 @@ abstract class CallbackInterface {
 
   void onCompleteResponse(String sessionId);
 }
+
+// final _models = [
+//   AgentData(
+//     title: 'Llama 3.1 8B',
+//     socket: SocketData(
+//       base: 'https://insocloud.com/llama',
+//       emmit: 'ask_question',
+//       chunk: 'response_chunk_received',
+//       response: 'response_received',
+//     ),
+//     history: '/ason-ai/get-response-from-db/',
+//   ),
+//   AgentData(
+//     title: 'Gemma 2 9B',
+//     socket: SocketData(
+//       base: 'https://insocloud.com/gemma',
+//       emmit: 'gemma_ask_question',
+//       chunk: 'gemma_response_chunk_received',
+//       response: 'gemma_response_received',
+//     ),
+//     history: '/gemma2-ai/get-all-response-by-userid/',
+//   ),
+//   AgentData(
+//     title: 'Mistral',
+//     socket: SocketData(
+//       base: 'https://insocloud.com/mistral',
+//       emmit: 'mistral_ask_question',
+//       chunk: 'mistral_response_chunk_received',
+//       response: 'mistral_response_received',
+//     ),
+//     history: '/mistral-ai/get-all-response-by-userid/',
+//   ),
+// ];
